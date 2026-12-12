@@ -1,0 +1,324 @@
+/* 법정 연출 전용. 접두사 cs-. 색은 base.css 변수만. 밝은 바탕 위 글씨는 짙은 색, 그림 위 글씨는 어두운 판 위에 올린다 */
+html.cs-lock { overflow: hidden; }
+.cs-num { font-family: ui-monospace, 'IBM Plex Mono', Consolas, monospace; font-variant-numeric: tabular-nums; }
+.cs-ov [hidden] { display: none !important; }
+
+/* ================= 무대 ================= */
+.cs-wrap { display: grid; gap: 12px; }
+.cs-stage {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; container-type: inline-size; overflow: hidden;
+  border-radius: 14px; border: 2px solid #000; background: #0b0614;
+  box-shadow: 0 0 0 3px var(--line), 0 12px 30px rgba(0, 0, 0, .5);
+}
+.cs-world { position: absolute; inset: 0; transition: filter .6s; }
+.cs-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.st-접수 .cs-world { filter: brightness(.55) saturate(.8); }
+.st-dark .cs-world, .st-기각 .cs-world { filter: brightness(.28) saturate(.25); }
+
+/* 캐릭터: 위치는 배경 그림 안의 자리(%). x=가운데, y=발 아래 선, w=가로 폭 */
+.cs-ch { position: absolute; left: var(--x); top: var(--y); width: var(--w); translate: -50% -100%; z-index: var(--z, 3); pointer-events: none; }
+.cs-ch img { display: block; width: 100%; height: auto; transform-origin: 50% 100%; user-select: none; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .55)); animation: cs-breathe var(--bt, 3.8s) ease-in-out var(--bd, 0s) infinite; }
+.cs-judge { --x: 50%; --y: 50%; --w: 15%; --z: 3; --bt: 4.2s; }
+.cs-prosecutor { --x: 8.5%; --y: 67%; --w: 9.5%; --z: 5; --bt: 3.3s; --bd: -.6s; }
+.cs-lawyer { --x: 91.5%; --y: 67%; --w: 9.5%; --z: 5; --bt: 3.6s; --bd: -1.4s; }
+.cs-plaintiff { --x: 19.5%; --y: 70%; --h: 19.5cqw; --z: 7; --bt: 3.4s; --bd: -.9s; }
+.cs-defendant { --x: 80.5%; --y: 70%; --h: 19.5cqw; --z: 7; --bt: 3.7s; --bd: -1.6s; }
+.cs-ch.cs-party { width: auto; }
+.cs-ch.cs-party img { width: auto; max-width: none; height: var(--h); }
+.gone { display: none !important; }
+.cs-foreman { --x: 21.5%; --y: 47%; --w: 8%; --z: 2; --bt: 3.9s; --bd: -.2s; }
+.cs-juror1 { --x: 29.5%; --y: 47%; --w: 8%; --z: 2; --bt: 3.4s; --bd: -1.1s; }
+.cs-juror2 { --x: 70.5%; --y: 47%; --w: 8%; --z: 2; --bt: 4.1s; --bd: -.9s; }
+.cs-juror3 { --x: 78.5%; --y: 47%; --w: 8%; --z: 2; --bt: 3.7s; --bd: -2s; }
+.cs-clerk { --x: 38.5%; --y: 63%; --w: 8%; --z: 4; --bt: 3.1s; --bd: -.3s; }
+.cs-witness { --x: 50%; --y: 82%; --w: 10%; --z: 5; --bt: 3.5s; --bd: -1.7s; }
+@container (max-width: 560px) {
+  .cs-judge { --w: 21%; }
+  .cs-prosecutor, .cs-lawyer { --w: 10%; --y: 70%; }
+  .cs-prosecutor { --x: 6%; } .cs-lawyer { --x: 94%; }
+  .cs-plaintiff, .cs-defendant { --h: 31cqw; --y: 72%; }
+  .cs-plaintiff { --x: 19%; } .cs-defendant { --x: 81%; }
+  .cs-foreman, .cs-juror1, .cs-juror2, .cs-juror3 { --w: 9.5%; }
+  .cs-foreman { --x: 20%; } .cs-juror1 { --x: 29.5%; } .cs-juror2 { --x: 70.5%; } .cs-juror3 { --x: 80%; }
+  .cs-witness { --w: 13%; }
+  .cs-clerk { display: none; }
+}
+@keyframes cs-breathe { 0%, 100% { scale: 1 1; } 50% { scale: 1.018 1.036; } }
+@keyframes cs-throb { 0%, 100% { scale: 1; } 14% { scale: 1.07 1.08; } 30% { scale: 1; } 44% { scale: 1.045; } }
+.cs-ch.throb img { animation: cs-throb .95s ease-in-out infinite; }
+.cs-ch.nod img { animation: cs-nod 3.6s ease-in-out infinite; }
+@keyframes cs-nod { 0%, 70%, 100% { rotate: 0deg; translate: 0 0; } 78% { rotate: -5deg; translate: 0 3%; } 88% { rotate: 2deg; } }
+.cs-ch.cheer { animation: cs-cheer .72s ease-in-out infinite; }
+@keyframes cs-cheer { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-7%) rotate(3deg); } }
+.cs-ch.despair img { filter: grayscale(.6) brightness(.85) drop-shadow(0 4px 5px rgba(0, 0, 0, .55)); animation: cs-droop 2.8s ease-in-out infinite; }
+@keyframes cs-droop { 0%, 100% { rotate: -2deg; translate: 0 1%; } 50% { rotate: 2deg; translate: 0 3%; } }
+.cs-ch.popcorn img { animation: cs-munch .5s steps(2, jump-none) infinite; }
+@keyframes cs-munch { 0% { scale: 1; rotate: -1.5deg; } 100% { scale: 1.03 .98; rotate: 1.5deg; } }
+.cs-ch.enter { animation: cs-jin 1s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes cs-jin { from { transform: translateY(-40%); opacity: 0; } 60% { opacity: 1; } to { transform: translateY(0); opacity: 1; } }
+.cs-ch.bang { animation: cs-bang .38s cubic-bezier(.2, .9, .3, 1); }
+@keyframes cs-bang { 0% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-9%) rotate(-3deg); } 55% { transform: translateY(4%) rotate(2deg); } 100% { transform: translateY(0) rotate(0); } }
+.cs-ch.hop { animation: cs-hop .42s cubic-bezier(.2, 1.2, .4, 1); }
+@keyframes cs-hop { 0% { transform: translateY(0); } 40% { transform: translateY(-9%); } 100% { transform: translateY(0); } }
+.cs-ch.up { z-index: 12; }
+/* 원고·피고 연기 */
+.cs-ch.jab img { animation: cs-jab .85s ease-in-out infinite; }
+@keyframes cs-jab { 0%, 100% { translate: 0 0; rotate: 0deg; } 40% { translate: 4% -1%; rotate: 2.5deg; } 55% { translate: 1% 0; } }
+.cs-ch.sob img { animation: cs-sob .5s ease-in-out infinite; }
+@keyframes cs-sob { 0%, 100% { translate: 0 0; scale: 1 1; } 50% { translate: 0 -2.5%; scale: 1.02 .985; } }
+.cs-ch.fidget img { animation: cs-fidget 1s ease-in-out infinite; }
+@keyframes cs-fidget { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; translate: 0 -1.5%; } }
+.cs-ch.shake img { animation: cs-quake .11s linear infinite; }
+@keyframes cs-quake { 0%, 100% { translate: -1.2% 0; } 50% { translate: 1.2% 0; } }
+.cs-ch.assist img { animation: cs-assist .6s ease-in-out infinite; }
+@keyframes cs-assist { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4%; rotate: 2deg; } }
+.cs-ch.flinch img { animation: cs-flinch .4s ease-out 1, cs-quake .11s linear .4s infinite; }
+.cs-ch.shake.flinch img, .cs-ch.fidget.flinch img { animation: cs-flinch .4s ease-out 1, cs-fidget 1s ease-in-out .4s infinite; }
+.cs-ch.shake.flinch img { animation: cs-flinch .4s ease-out 1, cs-quake .11s linear .4s infinite; }
+@keyframes cs-flinch { 0% { scale: 1; } 30% { scale: .93 1.04; rotate: -4deg; } 100% { scale: 1; rotate: 0deg; } }
+.cs-ch.slump { transform: translateY(5%); }
+.cs-ch.slump img { filter: grayscale(.45) brightness(.88) drop-shadow(0 4px 5px rgba(0, 0, 0, .55)); animation: cs-slump 1.6s ease-in-out infinite; }
+@keyframes cs-slump { 0%, 100% { scale: 1 .93; rotate: -3deg; } 50% { scale: 1 .9; rotate: -1deg; translate: 0 2%; } }
+.cs-ch.freeze img { filter: grayscale(.7) brightness(.9) drop-shadow(0 4px 5px rgba(0, 0, 0, .55)); animation: cs-quake .16s linear infinite; }
+.cs-ch.relief img { animation: cs-relief 3s ease-in-out infinite; }
+@keyframes cs-relief { 0%, 100% { scale: 1; } 45% { scale: 1.04 1.06; translate: 0 -1%; } }
+.cs-ch.sulk img { filter: grayscale(.45) brightness(.9) drop-shadow(0 4px 5px rgba(0, 0, 0, .55)); animation: cs-droop 3.2s ease-in-out infinite; }
+.cs-drop { display: none; position: absolute; width: 5%; aspect-ratio: 5 / 8; border: 1.5px solid #000; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: var(--ink); opacity: 0; animation: cs-drip 1.3s ease-in infinite; pointer-events: none; }
+.cs-ch.drip .cs-drop { display: block; }
+.cs-plaintiff .cs-drop.a { left: 22%; top: 12%; } .cs-plaintiff .cs-drop.b { left: 70%; top: 10%; animation-delay: .45s; } .cs-plaintiff .cs-drop.c { left: 80%; top: 26%; animation-delay: .9s; }
+.cs-defendant .cs-drop { background: var(--mint); }
+.cs-defendant .cs-drop.a { left: 18%; top: 30%; } .cs-defendant .cs-drop.b { left: 42%; top: 33%; animation-delay: .4s; } .cs-defendant .cs-drop.c { left: 30%; top: 36%; animation-delay: .8s; }
+@keyframes cs-drip { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: .95; } 100% { transform: translateY(5cqw); opacity: 0; } }
+
+/* 배심원 팻말: 투표 중엔 종이로 가린다 */
+.cs-paper { display: none; position: absolute; left: 7%; top: 3%; width: 47%; height: 36%; rotate: -6deg; place-items: center; background: var(--paper); color: var(--paper-ink); border: 2px solid #000; border-radius: 4px; box-shadow: 2px 2px 0 #000; font: 800 clamp(9px, 2.4cqw, 28px)/1 var(--f-title); transition: opacity .2s, translate .2s; }
+.hide-sign .cs-paper { display: grid; }
+.cs-juror3 .cs-paper { display: none !important; }
+.cs-ch.up .cs-paper { opacity: 0; translate: 0 -40%; }
+.cs-sign { position: absolute; left: 50%; top: -13%; translate: -50% 0; z-index: 9; min-width: 72%; padding: .2em .45em; text-align: center; white-space: nowrap; color: #000; border: 2px solid #000; border-radius: 6px; box-shadow: 2px 2px 0 #000; font: 800 clamp(9px, 2.3cqw, 28px)/1.15 var(--f-title); animation: cs-signin .32s cubic-bezier(.2, 1.5, .4, 1) both; }
+.cs-sign.k-plaintiff { background: var(--pink); }
+.cs-sign.k-defendant { background: var(--yellow); }
+.cs-sign.k-none { background: var(--mint); }
+.cs-sign.k-blank { background: var(--paper); animation: cs-signin .32s both, cs-shiver .09s linear .3s infinite; }
+.cs-sign.flip { animation: cs-flip .4s cubic-bezier(.2, 1.4, .4, 1) both; }
+.cs-sign.out { opacity: 0; transition: opacity .25s; }
+@keyframes cs-signin { from { transform: translateY(60%) scale(.4); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+@keyframes cs-flip { from { transform: rotateY(90deg) scale(1.3); } to { transform: rotateY(0) scale(1); } }
+@keyframes cs-shiver { 0%, 100% { margin-left: -2px; } 50% { margin-left: 2px; } }
+
+/* 명패 */
+.cs-plate { position: absolute; bottom: 2.4%; z-index: 15; max-width: 31%; display: flex; align-items: center; gap: .55em; padding: .32em .75em; background: rgba(14, 7, 26, .93); color: var(--ink); border: 2px solid var(--line); border-radius: 8px; box-shadow: 3px 3px 0 #000; font: 800 clamp(11px, 1.9cqw, 21px)/1.2 var(--f-title); }
+.cs-pl-p { left: 19.5%; translate: -50% 0; }
+.cs-pl-d { left: 80.5%; translate: -50% 0; }
+.cs-plate b { min-width: 0; overflow-wrap: anywhere; font-weight: 800; }
+.cs-role { flex: none; font-size: .78em; padding: .1em .55em; border-radius: 4px; color: #000; background: var(--pink); letter-spacing: .08em; }
+.cs-pl-d .cs-role { background: var(--yellow); }
+.cs-plate.guilty { border-color: var(--red); box-shadow: 0 0 0 2px var(--red), 3px 3px 0 #000; }
+@container (max-width: 560px) {
+  .cs-plate { flex-direction: column; align-items: flex-start; gap: .15em; max-width: 38%; padding: .25em .5em; font-size: 11px; }
+  .cs-role { font-size: 9px; padding: 0 .4em; }
+  .cs-plate b { line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+}
+
+/* 가운데 아래 상태판 */
+.cs-badge { position: absolute; left: 50%; bottom: 2.4%; translate: -50% 0; z-index: 16; max-width: 24%; text-align: center; font: 800 clamp(11px, 2cqw, 22px)/1.2 var(--f-title); }
+.cs-badge span { display: inline-block; padding: .35em .8em; background: rgba(14, 7, 26, .93); color: var(--ink); border: 2px solid var(--line); border-radius: 8px; box-shadow: 3px 3px 0 #000; white-space: nowrap; }
+.cs-badge.vote span { border-color: var(--pink); }
+.cs-badge.vote b { color: var(--yellow); font-size: 1.15em; }
+.cs-badge.wait { bottom: 40%; max-width: 60%; }
+.cs-badge.wait span { font-size: clamp(14px, 3.6cqw, 40px); padding: .45em 1em; border-color: var(--yellow); animation: cs-pulse 1.8s ease-in-out infinite; }
+.cs-badge.dismiss { bottom: 40%; max-width: 60%; }
+.cs-badge.dismiss span { font-size: clamp(22px, 7cqw, 80px); padding: .2em .8em; letter-spacing: .4em; border-width: 3px; border-color: var(--mute); }
+.cs-badge.seal { bottom: 7%; max-width: 40%; }
+.cs-badge.seal span { background: var(--paper); color: var(--red); border: .12em double currentColor; font-size: clamp(14px, 4.6cqw, 54px); letter-spacing: .12em; padding: .2em .55em; rotate: -7deg; }
+.cs-badge.seal.i span { color: color-mix(in srgb, var(--mint) 38%, var(--bg)); }
+@keyframes cs-pulse { 50% { transform: scale(1.05); } }
+
+/* 말풍선(종이색 바탕 + 짙은 글씨) */
+.cs-bub { position: absolute; z-index: 20; width: 40%; padding: .5em .8em .55em; background: var(--paper); color: var(--paper-ink); border: 2px solid #000; border-radius: 12px; box-shadow: 3px 3px 0 #000; font: 700 clamp(10px, 1.7cqw, 17px)/1.4 var(--f-body); animation: cs-bubin .4s cubic-bezier(.2, 1.4, .4, 1) both; }
+.cs-bub small { display: block; font: 800 .82em/1.2 var(--f-title); opacity: .7; margin-bottom: .15em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-bub span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.cs-bub::after { content: ''; position: absolute; left: var(--tl, 20%); bottom: -9px; width: 14px; height: 14px; background: var(--paper); border-right: 2px solid #000; border-bottom: 2px solid #000; rotate: 45deg; }
+.cs-bub.k-judge { left: 57%; top: 4%; --tl: 8%; }
+.cs-bub.k-plaintiff { left: 31%; bottom: 36%; --tl: 4%; }
+.cs-bub.k-defendant { left: 29%; bottom: 36%; --tl: 94%; }
+.cs-bub.k-foreman { left: 2%; bottom: 73%; --tl: 40%; }
+.cs-bub.k-witness { left: 30%; bottom: 43%; --tl: 48%; }
+@container (max-width: 560px) {
+  .cs-bub { width: 56%; font-size: 10.5px; padding: .4em .6em; }
+  .cs-bub span { -webkit-line-clamp: 3; }
+  .cs-bub.k-judge { left: 42%; width: 54%; top: 3%; --tl: 20%; }
+  .cs-bub.k-plaintiff { left: 30%; width: 52%; bottom: 33%; }
+  .cs-bub.k-defendant { left: 18%; width: 52%; bottom: 33%; }
+  .cs-bub.k-foreman { left: 2%; bottom: 72%; width: 58%; }
+  .cs-bub.k-witness { left: 22%; bottom: 40%; }
+}
+@keyframes cs-bubin { from { transform: scale(.5); opacity: 0; transform-origin: 20% 100%; } to { transform: scale(1); opacity: 1; } }
+.cs-act { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ================= 전체 화면 공통 ================= */
+.cs-ov {
+  position: fixed; inset: 0; z-index: 280; display: flex; flex-direction: column; color: var(--ink); overflow: hidden;
+  background: radial-gradient(ellipse 70% 40% at 50% -6%, rgba(255, 62, 165, .25), transparent 70%), var(--bg);
+  animation: cs-in .2s both;
+}
+@keyframes cs-in { from { opacity: 0; } to { opacity: 1; } }
+.cs-top { position: relative; z-index: 60; display: flex; align-items: center; gap: 8px; flex: none; padding: 8px 14px; border-bottom: 2px solid #000; background: rgba(18, 10, 31, .94); }
+.cs-top-t { font: 800 15px/1.3 var(--f-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.cs-gap { flex: 1; }
+.cs-shake .cs-stagebox, .cs-shake .cs-re-stage, .cs-shake .cs-dlg { animation: cs-shake .42s linear; }
+@keyframes cs-shake { 0%, 100% { translate: 0 0; } 15% { translate: -9px 5px; } 35% { translate: 8px -6px; } 55% { translate: -6px -3px; } 75% { translate: 5px 4px; } }
+.cs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.cs-confetti { position: fixed; inset: 0; z-index: 45; pointer-events: none; overflow: hidden; }
+.cs-confetti i { position: absolute; top: -20px; width: 9px; height: 14px; border: 1.5px solid #000; animation: cs-fall var(--t) var(--d) linear both; }
+.cs-confetti .k0 { background: var(--pink); } .cs-confetti .k1 { background: var(--yellow); } .cs-confetti .k2 { background: var(--mint); } .cs-confetti .k3 { background: var(--paper); }
+@keyframes cs-fall { from { transform: translate(0, 0) rotate(0); } to { transform: translate(var(--w), 108vh) rotate(var(--rot)); } }
+
+/* ================= 선고 연출 ================= */
+.cs-stagebox { flex: none; width: min(calc(100% - 20px), calc((100vh - 310px) * 1.7778), 1100px); margin: 10px auto 0; transition: transform 1.6s ease-out; }
+.cs-stagebox .cs-stage { box-shadow: 0 0 0 3px var(--line), 0 12px 30px rgba(0, 0, 0, .55); }
+.cs-flash { position: absolute; inset: 0; z-index: 30; background: #fff; opacity: 0; pointer-events: none; }
+.cs-flash.go { animation: cs-flash .38s ease-out; }
+@keyframes cs-flash { 0% { opacity: .85; } 100% { opacity: 0; } }
+.cs-vig { position: fixed; inset: 0; z-index: 25; pointer-events: none; opacity: 0; transition: opacity .6s; background: radial-gradient(ellipse at 50% 38%, transparent 34%, rgba(0, 0, 0, .88) 100%); }
+.slow .cs-vig { opacity: 1; }
+.slow .cs-stagebox { transform: scale(1.035); }
+.slow .cs-ch.throb img { animation-duration: 1.5s; }
+.dim .cs-stagebox, .dim .cs-panel { filter: brightness(.32); transition: filter .4s; }
+.cs-panel { flex: 1; min-height: 0; overflow: auto; width: min(760px, 100%); margin: 0 auto; padding: 10px 14px 20px; display: flex; flex-direction: column; gap: 12px; }
+.cs-cap { margin: 0; min-height: 1.5em; text-align: center; font: 800 clamp(18px, 4.6vw, 28px)/1.3 var(--f-title); color: var(--yellow); text-shadow: 2px 2px 0 #000; overflow-wrap: anywhere; }
+.cs-cap.big { font-size: clamp(22px, 5.6vw, 34px); }
+.cs-cap.pop { animation: cs-cap .4s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes cs-cap { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.cs-bars { display: grid; gap: 8px; }
+.cs-bar { display: grid; grid-template-columns: 5.4em minmax(0, 1fr) 2.4em; gap: 8px; align-items: center; }
+.cs-bar.k-plaintiff { --c: var(--pink); } .cs-bar.k-defendant { --c: var(--yellow); } .cs-bar.k-none { --c: var(--mint); }
+.cs-bl { font: 800 15px/1.2 var(--f-title); min-width: 0; }
+.cs-bl small { display: block; font: 500 11px/1.3 var(--f-body); color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-track { position: relative; height: 24px; background: var(--bg3); border: 2px solid #000; border-radius: 6px; overflow: hidden; }
+.cs-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--c); transition: width .28s cubic-bezier(.2, 1.4, .4, 1); }
+.cs-bars.seg .cs-track::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0, transparent calc(100% / var(--n) - 2px), rgba(18, 10, 31, .9) calc(100% / var(--n) - 2px), rgba(18, 10, 31, .9) calc(100% / var(--n))); }
+.cs-half { position: absolute; left: 50%; top: 0; bottom: 0; z-index: 2; border-left: 2px dashed var(--ink); opacity: .75; }
+.cs-bar.lead .cs-track { box-shadow: 0 0 14px var(--c); }
+.cs-bn { text-align: right; font-weight: 700; font-size: 17px; }
+.cs-tot { margin: 0; text-align: right; font-size: 12px; color: var(--mute); }
+
+.cs-black { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: #000; color: var(--mute); font: 800 28px/1 var(--f-title); letter-spacing: .3em; opacity: 0; pointer-events: none; transition: opacity .7s; }
+.cs-black.on { opacity: 1; }
+.cs-big { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 0 14px; background: rgba(10, 4, 20, .6); pointer-events: none; }
+.cs-bigstamp { padding: .16em .42em; background: var(--paper); color: var(--red); border: .06em double currentColor; border-radius: 10px; font: 800 clamp(64px, 20vw, 160px)/1 var(--f-title); letter-spacing: .1em; rotate: -6deg; box-shadow: 0 12px 40px rgba(0, 0, 0, .6); text-align: center; }
+.cs-bigstamp.i { color: color-mix(in srgb, var(--mint) 38%, var(--bg)); }
+.cs-bigstamp.long { font-size: clamp(38px, 11vw, 100px); letter-spacing: .05em; }
+.cs-big.go .cs-bigstamp { animation: cs-slam .62s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes cs-slam { 0% { transform: scale(2.8) rotate(-12deg); opacity: 0; } 60% { transform: scale(.93); opacity: 1; } 75% { transform: scale(1.03) translate(3px, 2px); } 100% { transform: scale(1); opacity: 1; } }
+.cs-bigsent { display: grid; gap: 2px; justify-items: center; padding: .6em 1.4em .7em; background: var(--bg2); color: var(--ink); border: 3px solid var(--paper); border-radius: 12px; box-shadow: 5px 5px 0 #000; text-align: center; animation: cs-slam2 .45s cubic-bezier(.2, 1.4, .4, 1) both; max-width: 100%; }
+.cs-bigsent b { font: 800 clamp(24px, 7vw, 44px)/1.2 var(--f-title); color: var(--yellow); overflow-wrap: anywhere; }
+.cs-bigsent span { font: 700 clamp(14px, 3.6vw, 20px)/1.4 var(--f-body); overflow-wrap: anywhere; }
+@keyframes cs-slam2 { from { transform: scale(1.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.cs-result { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 16px; background: var(--paper); color: var(--paper-ink); border: 3px double color-mix(in srgb, var(--paper-ink) 55%, transparent); border-radius: 8px; animation: cs-rise .5s cubic-bezier(.2, 1.2, .4, 1) both; }
+@keyframes cs-rise { from { transform: translateY(16px); opacity: 0; } }
+.cs-rstamp { flex: none; padding: .25em .55em; border: 4px solid currentColor; border-radius: 6px; outline: 1px solid currentColor; outline-offset: 2px; rotate: -6deg; color: var(--red); font: 800 clamp(22px, 6vw, 32px)/1 var(--f-title); letter-spacing: .08em; white-space: nowrap; }
+.cs-rstamp.i { color: color-mix(in srgb, var(--mint) 38%, var(--bg)); }
+.cs-rbody { flex: 1 1 220px; min-width: 0; display: grid; gap: 8px; }
+.cs-order { margin: 0; font: 700 clamp(16px, 4.2vw, 21px)/1.65 'Gowun Batang', var(--f-body); word-break: keep-all; overflow-wrap: anywhere; }
+.cs-order b { color: inherit; }
+.cs-order em { font-style: normal; background: color-mix(in srgb, var(--yellow) 55%, transparent); padding: 0 3px; border-radius: 3px; }
+.cs-reason { margin: 0; font-size: 14px; line-height: 1.6; color: color-mix(in srgb, var(--paper-ink) 80%, var(--paper)); overflow-wrap: anywhere; }
+.cs-foot { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* 선고 연출: 얼굴 클로즈업 교차, 형량 룰렛 */
+.cs-close { position: absolute; inset: 0; z-index: 28; display: flex; align-items: center; justify-content: center; gap: 5%; background: rgba(10, 4, 20, .62); opacity: 0; pointer-events: none; transition: opacity .18s; }
+.cs-close.on { opacity: 1; }
+.cs-cu { position: relative; height: 88%; aspect-ratio: 4 / 5; overflow: hidden; border: 3px solid #000; border-radius: 10px; background: color-mix(in srgb, var(--pink) 26%, var(--bg)); box-shadow: 4px 4px 0 #000; scale: .86; filter: brightness(.5); transition: scale .16s cubic-bezier(.2, 1.4, .4, 1), filter .16s; }
+.cs-cu.k-defendant { background: color-mix(in srgb, var(--yellow) 22%, var(--bg)); }
+.cs-cu img { position: absolute; left: 50%; top: 0; width: 150%; max-width: none; height: auto; translate: -50% -2%; }
+.cs-cu span { position: absolute; left: 0; right: 0; bottom: 0; padding: .2em .4em; background: rgba(14, 7, 26, .92); color: var(--ink); font: 800 clamp(10px, 2cqw, 18px)/1.2 var(--f-title); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-cu.hot { scale: 1.07; filter: none; z-index: 2; }
+.cs-roul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: min(100%, 520px); }
+.cs-roul span { padding: .55em .2em; text-align: center; background: var(--bg2); color: var(--ink); border: 3px solid #000; border-radius: 8px; box-shadow: 3px 3px 0 #000; font: 800 clamp(12px, 3.4vw, 20px)/1.2 var(--f-title); white-space: nowrap; opacity: .6; }
+.cs-roul span.on { background: var(--yellow); color: #000; opacity: 1; scale: 1.06; }
+.cs-roul span.hit { background: var(--red); color: #000; border-color: var(--paper); scale: 1.14; animation: cs-slam2 .35s cubic-bezier(.2, 1.4, .4, 1) both; }
+
+/* ================= 법정 재현 ================= */
+.cs-re { background: #000; }
+.cs-re-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.5) blur(1.5px); z-index: 0; }
+.cs-re-shade { position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, rgba(18, 10, 31, .45), rgba(18, 10, 31, .1) 40%, rgba(18, 10, 31, .8)); }
+.cs-re-stage { position: relative; z-index: 1; flex: 1; min-height: 0; }
+.cs-spk { position: absolute; bottom: 0; left: 50%; height: min(96%, 460px); aspect-ratio: 360 / 500; translate: -50% 0; }
+.cs-spk.w-plaintiff, .cs-spk.w-defendant { aspect-ratio: 4 / 5; }
+.cs-spk.side-plaintiff { left: 31%; } .cs-spk.side-defendant { left: 69%; }
+.cs-spk img { display: block; width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 100%; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .6)); animation: cs-breathe 3.6s ease-in-out infinite; }
+.cs-spk.in { animation: cs-spkin .35s cubic-bezier(.2, 1.3, .4, 1) both; }
+.cs-spk.in.w-plaintiff { animation: cs-pros .6s cubic-bezier(.2, .9, .3, 1) both; }
+.cs-spk.in.w-plaintiff img { animation: cs-breathe 3.6s ease-in-out infinite, cs-jab .85s ease-in-out infinite; }
+.cs-spk.in.w-defendant { animation: cs-defin .6s cubic-bezier(.2, .9, .3, 1) both; }
+.cs-spk.in.w-defendant img { animation: cs-breathe 3.6s ease-in-out infinite, cs-sob .5s ease-in-out infinite; }
+@keyframes cs-defin { 0% { transform: translateX(70px) scale(.9); opacity: 0; } 40% { transform: translateX(-8px); opacity: 1; } 60% { transform: translateX(5px); } 100% { transform: none; } }
+.cs-tsp { position: absolute; width: 4%; aspect-ratio: 5 / 8; border: 2px solid #000; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: var(--mint); opacity: 0; animation: cs-spray .9s ease-out infinite; pointer-events: none; }
+.cs-tsp.a { left: 22%; top: 28%; --dx: -60px; --dy: 40px; } .cs-tsp.b { left: 40%; top: 30%; --dx: -30px; --dy: 70px; animation-delay: .15s; } .cs-tsp.c { left: 30%; top: 33%; --dx: -90px; --dy: 10px; animation-delay: .3s; }
+.cs-tsp.d { left: 20%; top: 26%; --dx: -45px; --dy: 90px; animation-delay: .45s; } .cs-tsp.e { left: 44%; top: 32%; --dx: 10px; --dy: 80px; animation-delay: .6s; } .cs-tsp.f { left: 26%; top: 30%; --dx: -75px; --dy: 60px; animation-delay: .75s; }
+@keyframes cs-spray { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+.cs-cameo { position: absolute; bottom: 0; z-index: 4; height: min(42%, 200px); aspect-ratio: 360 / 500; animation: cs-spkin .35s both; }
+.cs-cameo.side-plaintiff { left: 3%; } .cs-cameo.side-defendant { right: 3%; }
+.cs-cameo img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); }
+.cs-aide { position: absolute; inset: 0; z-index: 9; pointer-events: none; }
+.cs-aide img { position: absolute; bottom: 0; display: block; height: min(24vh, 170px); width: auto; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); animation: cs-spkin .3s both; }
+.cs-aide.side-plaintiff img { left: 1%; } .cs-aide.side-defendant img { right: 1%; }
+.cs-quip { position: absolute; top: 10px; max-width: min(44%, 300px); padding: .35em .7em .45em; background: rgba(14, 7, 26, .94); color: var(--ink); border: 2px dashed var(--mute); border-radius: 10px; font: 700 clamp(12px, 3.2vw, 15px)/1.4 var(--f-body); animation: cs-bubin .3s cubic-bezier(.2, 1.4, .4, 1) both; overflow-wrap: anywhere; }
+.cs-aide.side-plaintiff .cs-quip { left: 2%; } .cs-aide.side-defendant .cs-quip { right: 2%; }
+.cs-quip small { display: block; font: 800 .78em/1.3 var(--f-title); color: var(--yellow); letter-spacing: .04em; }
+.cs-spk.in.w-judge { animation: cs-jdrop .5s cubic-bezier(.2, 1.3, .4, 1) both; }
+.cs-spk.in.w-lawyer img { animation: cs-breathe 3.6s ease-in-out infinite, cs-tremble .12s linear infinite; }
+@keyframes cs-spkin { from { transform: translateY(24px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes cs-pros { 0% { transform: translateX(-70px) scale(1.1); opacity: 0; } 35% { transform: translateX(10px) scale(1.04); opacity: 1; } 50% { transform: translateX(-9px); } 65% { transform: translateX(8px); } 80% { transform: translateX(-5px); } 100% { transform: none; } }
+@keyframes cs-jdrop { from { transform: translateY(-60px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes cs-tremble { 0%, 100% { translate: -1.5px 0; } 50% { translate: 1.5px 0; } }
+.cs-sweat { position: absolute; width: 9px; height: 14px; background: var(--ink); border: 1.5px solid #000; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; opacity: 0; animation: cs-sweat 1.5s ease-in infinite; }
+.cs-sweat.a { left: 30%; top: 16%; } .cs-sweat.b { left: 64%; top: 14%; animation-delay: .5s; } .cs-sweat.c { left: 50%; top: 10%; animation-delay: 1s; }
+@keyframes cs-sweat { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: .9; } 100% { transform: translateY(46px); opacity: 0; } }
+.cs-evflash { position: absolute; left: 50%; top: 20%; z-index: 12; translate: -50% 0; padding: .12em .4em; background: var(--yellow); color: #000; border: 4px solid #000; box-shadow: 6px 6px 0 #000; rotate: -6deg; font: 800 clamp(34px, 10vw, 84px)/1.1 var(--f-title); white-space: nowrap; opacity: 0; pointer-events: none; }
+.cs-evflash.go { animation: cs-ev 1.15s both; }
+@keyframes cs-ev { 0% { transform: scale(2.6); opacity: 0; } 12% { transform: scale(.95); opacity: 1; } 18% { transform: scale(1); } 72% { opacity: 1; } 100% { opacity: 0; transform: scale(1.05); } }
+.cs-evcard { position: absolute; top: 6%; right: 4%; z-index: 11; width: min(44%, 320px); display: grid; gap: 8px; padding: 8px; background: var(--paper); color: var(--paper-ink); border: 2px solid #000; box-shadow: 4px 4px 0 #000; rotate: 2deg; animation: cs-rise .4s both; }
+.cs-evcard.side-defendant { right: auto; left: 4%; rotate: -2deg; }
+.cs-evcard img { display: block; width: 100%; max-height: 30vh; object-fit: cover; border: 1.5px solid #000; }
+.cs-evcard a { color: var(--paper-ink); font-weight: 800; overflow-wrap: anywhere; text-decoration: underline; }
+.cs-dlg { position: relative; z-index: 10; flex: none; width: min(900px, calc(100% - 20px)); margin: 0 auto 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: rgba(18, 10, 31, .95); border: 2px solid #000; border-radius: 14px; box-shadow: 0 0 0 3px var(--paper), 6px 6px 0 3px #000; }
+.cs-dlg-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.cs-tag { padding: 2px 10px; border-radius: 5px; background: var(--paper); color: #000; font: 800 13px/1.5 var(--f-title); }
+.cs-tag.t-prosecutor, .cs-tag.t-plaintiff { background: var(--pink); } .cs-tag.t-lawyer, .cs-tag.t-defendant { background: var(--yellow); } .cs-tag.t-foreman { background: var(--mint); }
+.cs-who { font: 800 17px/1.3 var(--f-title); overflow-wrap: anywhere; min-width: 0; }
+.cs-kind { padding: 1px 8px; border: 1.5px solid var(--mute); border-radius: 5px; font: 700 12px/1.6 var(--f-body); }
+.cs-prog { font: 700 12px/1 ui-monospace, Consolas, monospace; color: var(--mute); font-variant-numeric: tabular-nums; }
+.cs-dlg-text { margin: 0; min-height: 4.9em; max-height: 30vh; overflow: auto; font: 500 clamp(15px, 4vw, 19px)/1.65 var(--f-body); white-space: pre-wrap; overflow-wrap: anywhere; }
+.cs-dlg-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cs-hint { font-size: 12px; color: var(--mute); }
+
+/* ================= 재판소 첫 화면 띠 배너 ================= */
+.cs-banner { position: relative; isolation: isolate; overflow: hidden; border-radius: 16px; border: 2px solid #000; min-height: 190px; padding: 22px 140px 20px 18px; box-shadow: 0 0 0 3px var(--line), 0 10px 26px rgba(0, 0, 0, .45); }
+.cs-banner-bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; }
+.cs-banner::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(18, 10, 31, .94) 0, rgba(18, 10, 31, .82) 55%, rgba(18, 10, 31, .25) 100%); }
+.cs-banner-judge { position: absolute; right: 10px; bottom: -4px; z-index: 0; height: 170px; width: auto; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); transform-origin: 50% 100%; animation: cs-breathe 4s ease-in-out infinite; }
+.cs-banner .sub { color: var(--ink); opacity: .85; }
+@media (max-width: 560px) {
+  .cs-banner { padding: 16px 104px 16px 14px; min-height: 170px; }
+  .cs-banner-judge { height: 128px; right: 4px; }
+}
+
+/* ================= 모바일 ================= */
+@media (max-width: 560px) {
+  .cs-bar { grid-template-columns: 4.6em minmax(0, 1fr) 2em; gap: 6px; }
+  .cs-top { padding: 6px 10px; }
+  .cs-spk.side-plaintiff { left: 40%; } .cs-spk.side-defendant { left: 60%; }
+  .cs-aide img { display: none; } .cs-quip { max-width: 56%; }
+  .cs-cameo { height: 30%; }
+  .cs-evcard { width: 46%; }
+  .cs-stagebox { width: calc(100% - 20px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-stage *, .cs-ov, .cs-ov *, .cs-banner * { animation: none !important; transition: none !important; }
+  .cs-confetti { display: none; }
+  .cs-evflash { display: none; }
+}

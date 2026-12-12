@@ -1,0 +1,126 @@
+/* 놀이터(증바람·종합게임·글 보기) 전용. 색은 base.css 변수만. 접두사 pl- */
+.pl-num { font-family: ui-monospace, "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+
+.pl-head { position: relative; }
+.pl-bigtitle { font-family: var(--f-title); font-weight: 800; font-size: clamp(36px, 9vw, 64px); line-height: 1.05; color: var(--pink); text-shadow: 3px 3px 0 #000; transform: rotate(-1.5deg); display: inline-block; margin: 0; overflow-wrap: anywhere; max-width: 100%; }
+.pl-kk { position: absolute; right: 4px; top: 4px; transform: rotate(8deg); font-size: 18px; }
+@media (max-width: 480px) { .pl-kk { display: none; } }
+
+/* 탭 줄 */
+.pl-tabs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 18px 0 16px; }
+.pl-tabs-gap { flex: 1 1 8px; }
+
+/* 게임 칩 줄 */
+.pl-gchips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; margin-top: 8px; scrollbar-width: thin; }
+.pl-gchip { cursor: pointer; text-decoration: none; white-space: nowrap; flex: 0 0 auto; border: 1px solid var(--line); font: inherit; font-weight: 700; transition: transform .15s; }
+.pl-gchip:hover { transform: translateY(-2px) rotate(-1.5deg); }
+.pl-gchip:focus-visible, .pl-post:focus-visible, .pl-back:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.pl-gchip.on { box-shadow: 2px 2px 0 #000; }
+
+/* 모집 카드 */
+.pl-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 18px; padding: 4px; }
+.pl-card { position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; transform: rotate(-.8deg); opacity: 0; animation: pl-up .45s ease forwards; animation-delay: calc(var(--i, 0) * 60ms); transition: transform .2s, border-color .2s, opacity .2s; }
+.pl-card:nth-child(even) { transform: rotate(.9deg); }
+.pl-card:hover { transform: rotate(0deg) translateY(-3px); }
+.pl-card-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.pl-card-title { margin: 0; overflow-wrap: anywhere; min-width: 0; }
+.pl-chips { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; flex: 0 0 auto; max-width: 50%; }
+.pl-when { font-weight: 700; color: var(--yellow); }
+.pl-when-lab { color: var(--mute); font-weight: 500; font-size: 13px; margin-right: 4px; }
+.pl-seats { display: flex; gap: 8px; flex-wrap: wrap; padding: 4px 0; }
+.pl-seats .seat { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; }
+.pl-seats .seat.pl-empty { border: 2px dashed var(--line); color: var(--mute); font-weight: 700; animation: pl-blink 2.4s ease-in-out infinite; }
+.pl-seats .seat.on { border: 0; background: transparent; }
+.pl-seats .seat.pl-host { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.pl-note { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.pl-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+.pl-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.pl-card.is-closed { filter: grayscale(.7); }
+.pl-card.is-closed { animation-name: pl-up-dim; }
+.pl-card.is-full { border-color: var(--red); }
+.pl-fullstamp { position: absolute; right: 14px; top: 56px; transform: rotate(-14deg); border: 4px solid var(--red); color: var(--red); font-family: var(--f-title); font-weight: 800; font-size: 30px; padding: 0 12px; border-radius: 8px; letter-spacing: 2px; pointer-events: none; background: transparent; animation: pl-stamp .5s .3s cubic-bezier(.2, 1.6, .4, 1) both; }
+
+/* 글 목록 */
+.pl-posts { padding: 2px; }
+.pl-post { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; opacity: 0; animation: pl-up .4s ease forwards; animation-delay: calc(var(--i, 0) * 60ms); }
+.pl-post .row-main { min-width: 0; flex: 1; }
+.pl-post-title { font-weight: 700; overflow-wrap: anywhere; }
+.pl-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 2px solid var(--line); display: block; }
+.pl-body .more { margin-top: 14px; }
+
+.pl-empty-box { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+
+/* 모달 폼 */
+.pl-form { gap: 14px; min-width: 0; }
+.pl-form-foot { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+/* 글 보기 */
+.pl-read { max-width: 760px; margin-inline: auto; }
+.pl-back { display: inline-block; margin-bottom: 14px; color: var(--mute); text-decoration: none; font-weight: 700; }
+.pl-back:hover { color: var(--pink); }
+.pl-article { display: flex; flex-direction: column; gap: 16px; }
+.pl-read-title { font-size: clamp(26px, 6vw, 40px); margin: 0; overflow-wrap: anywhere; }
+.pl-author { display: flex; align-items: center; gap: 10px; line-height: 1.3; }
+.pl-text { overflow-wrap: anywhere; line-height: 1.75; }
+.pl-text a, .pl-ctext a { color: var(--pink); }
+.pl-photo { max-width: 100%; height: auto; border-radius: 12px; border: 2px solid var(--line); display: block; }
+.pl-actions { display: flex; gap: 8px; }
+.pl-comments { margin-top: 28px; display: flex; flex-direction: column; gap: 14px; }
+.pl-cmeta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pl-ctext { margin-top: 4px; overflow-wrap: anywhere; }
+.pl-cform { gap: 10px; }
+
+/* 참석자 자리(아바타+닉네임) */
+.pl-tabs-solo { margin: 18px 0 16px; }
+.pl-solo-h { margin: 0; }
+.pl-roster-seats { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px 6px; padding: 4px 0; }
+.pl-seat2 { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 6px 2px 4px; border: 2px dashed transparent; border-radius: 10px; text-align: center; }
+.pl-seat2-n { font-size: 12px; font-weight: 700; line-height: 1.25; max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pl-seat2.is-empty { border-color: var(--line); color: var(--mute); animation: pl-blink 2.4s ease-in-out infinite; }
+.pl-seat2-q { width: 30px; height: 30px; display: grid; place-items: center; font-weight: 700; margin: 2px 0 3px; }
+.pl-seat2.is-host { border-color: var(--yellow); background: var(--bg3); }
+.pl-crown { position: absolute; top: -8px; left: 50%; transform: translateX(-50%) rotate(-3deg); background: var(--yellow); color: #000; border: 1.5px solid #000; border-radius: 6px; font-size: 10px; font-weight: 700; line-height: 1; padding: 2px 5px; white-space: nowrap; }
+.pl-war-rows { display: flex; flex-direction: column; gap: 2px; padding: 4px 0; }
+.pl-war-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.pl-war-div { display: flex; align-items: center; gap: 8px; color: var(--mute); font: 700 12px/1 ui-monospace, "IBM Plex Mono", monospace; }
+.pl-war-div::before, .pl-war-div::after { content: ""; flex: 1; border-top: 2px dashed var(--line); }
+.pl-warchip { transform: rotate(-4deg); box-shadow: 2px 2px 0 #000; font-family: var(--f-title); font-weight: 800; letter-spacing: .04em; }
+.pl-card.is-war { border-color: var(--red); }
+.pl-who { font: inherit; color: var(--ink); background: none; border: 0; border-bottom: 2px dashed var(--pink); padding: 0 1px; cursor: pointer; font-weight: 700; }
+.pl-who:hover { color: var(--pink); }
+.pl-who:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+
+/* 티어 칩 */
+.pl-tchip { gap: 4px; }
+.pl-tl { font-style: normal; font-weight: 500; opacity: .7; margin-right: 4px; }
+
+/* 참석자 명단 모달 */
+.pl-roster { display: flex; flex-direction: column; gap: 8px; }
+.pl-rrow { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; background: var(--bg); }
+.pl-rmain { min-width: 0; flex: 1; }
+.pl-rnick { font-weight: 700; overflow-wrap: anywhere; }
+.pl-rchips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
+.pl-rleft { margin: 12px 0 0; color: var(--mute); }
+.pl-kinds span { padding: 8px 16px; }
+
+/* 확정된 팀 */
+.pl-teams { display: flex; flex-direction: column; gap: 6px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.pl-team { display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+.pl-team b { flex: none; width: 34px; font: 800 14px/1.6 var(--f-title); }
+.pl-team.a b { color: var(--pink); } .pl-team.b b { color: var(--mint); }
+.pl-team span { display: flex; flex-wrap: wrap; gap: 4px 6px; min-width: 0; }
+.pl-team i { font-style: normal; font-weight: 700; font-size: 14px; padding: 0 8px; border-radius: 6px; border: 1.5px solid #000; color: #000; overflow-wrap: anywhere; }
+.pl-team.a i { background: var(--pink); } .pl-team.b i { background: var(--mint); }
+.pl-teams-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+@keyframes pl-up { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+@keyframes pl-up-dim { from { opacity: 0; translate: 0 18px; } to { opacity: .55; translate: 0 0; } }
+@keyframes pl-blink { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes pl-stamp { from { transform: rotate(-14deg) scale(2.2); opacity: 0; } to { transform: rotate(-14deg) scale(1); opacity: .9; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-card, .pl-post, .pl-fullstamp, .pl-seats .seat.pl-empty, .pl-seat2.is-empty, .pl-gchip { animation: none !important; transition: none !important; }
+  .pl-card, .pl-post { opacity: 1; }
+  .pl-card.is-closed { opacity: .55; }
+}
+.pl-recount { color: var(--yellow); font-weight: 700; }
