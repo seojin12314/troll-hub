@@ -261,8 +261,12 @@ begin
   if v_gender in ('male','남','m') and v_tier in ('아이언','브론즈','실버') then
     raise exception '남성은 골드 티어 이상부터 가입할 수 있어요.';
   end if;
-  insert into public.profiles (id, nick, tier, peak_tier, feel_tier)
-  values (new.id, v_nick, v_tier, v_peak, v_feel);
+  perform pg_advisory_xact_lock(7003);
+  -- 5차: 운영진이 아직 한 명도 없으면 첫 가입자가 운영진
+  insert into public.profiles (id, nick, tier, peak_tier, feel_tier, role)
+  values (new.id, v_nick, v_tier, v_peak, v_feel,
+          case when new.email_confirmed_at is not null and not exists (select 1 from public.profiles where role = 'admin')
+               then 'admin' else 'member' end);
   return new;
 exception when unique_violation then
   raise exception '이미 쓰는 닉네임이에요.';
@@ -808,3 +812,45 @@ create policy uploads_insert_own on storage.objects for insert to authenticated
 drop policy if exists uploads_delete_own on storage.objects;
 create policy uploads_delete_own on storage.objects for delete to authenticated
   using (bucket_id = 'uploads' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
+
+-- ───────────────────────── 5차 변경: 이메일 확인 없이 가입 + 첫 가입자 운영진 ─────────────────────────
+-- 실제 서버(troll-hub 프로젝트)에는 migration "troll_hub_signup_member_and_first_admin" 으로 적용돼 있다.
+-- 사이트는 sb.auth.signUp 대신 signup_member 함수를 부른 뒤 곧바로 로그인한다(대시보드의 Confirm email 을 끌 필요 없음).
+-- handle_new_user 는 위 정의에 더해: 운영진이 한 명도 없을 때 가입한 첫 사람을 role='admin' 으로 만든다.
+create or replace function public.signup_member(
+  p_nick text, p_password text, p_tier text, p_peak text, p_feel text, p_gender text
+) returns uuid
+language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_nick  text := normalize(btrim(coalesce(p_nick, '')), NFC);
+  v_email text;
+  v_id    uuid := gen_random_uuid();
+  v_g     text := lower(btrim(coalesce(p_gender, '')));
+begin
+  if v_nick !~ '^[0-9A-Za-z가-힣_-]{2,10}$' then
+    raise exception '닉네임은 한글·영문·숫자·_·- 로 2~10자까지 쓸 수 있어요.';
+  end if;
+  if p_password is null or char_length(p_password) < 6 then raise exception '비밀번호는 6자 이상이어야 해요.'; end if;
+  if octet_length(p_password) > 72 then raise exception '비밀번호가 너무 길어요.'; end if;
+  if v_g not in ('male','female') then raise exception '성별을 골라 주세요.'; end if;
+  v_email := 'n' || encode(convert_to(lower(v_nick), 'UTF8'), 'hex') || '@troll.local';
+  if exists (select 1 from public.profiles where lower(nick) = lower(v_nick))
+     or exists (select 1 from auth.users where email = v_email) then
+    raise exception '이미 쓰는 닉네임이에요.';
+  end if;
+  insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+                          raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+                          confirmation_token, email_change, email_change_token_new, recovery_token)
+  values ('00000000-0000-0000-0000-000000000000', v_id, 'authenticated', 'authenticated', v_email,
+          crypt(p_password, gen_salt('bf', 10)), now(),
+          '{"provider":"email","providers":["email"]}'::jsonb,
+          jsonb_build_object('nick', v_nick, 'tier', p_tier, 'peak_tier', p_peak, 'feel_tier', p_feel, 'gender', v_g),
+          now(), now(), '', '', '', '');
+  insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+  values (gen_random_uuid(), v_id, v_id::text,
+          jsonb_build_object('sub', v_id::text, 'email', v_email, 'email_verified', true, 'phone_verified', false),
+          'email', now(), now(), now());
+  return v_id;
+end $$;
+revoke all on function public.signup_member(text, text, text, text, text, text) from public, anon, authenticated;
+grant execute on function public.signup_member(text, text, text, text, text, text) to anon, authenticated;
