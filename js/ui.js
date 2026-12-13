@@ -104,10 +104,10 @@ export function nav(hash) {
   else location.hash = h;
 }
 
-export function needLogin() {
+export function needLogin(next = location.hash) {
   if (current) return true;
   toast('로그인부터 하고 와주세요. 트롤도 입장권은 필요합니다', 'err');
-  nav('#/login');
+  nav('#/login?next=' + encodeURIComponent(next));
   return false;
 }
 

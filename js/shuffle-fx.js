@@ -564,4 +564,5 @@ async function cards(c) {
   await finale(order.slice(R));
 }
 
-export const FX = { roulette, slot, cards };
+import { pinball } from './pinball.js';
+export const FX = { pinball, roulette, slot, cards };

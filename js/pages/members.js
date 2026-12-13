@@ -21,6 +21,11 @@ function row(m) {
 }
 
 export async function render(root) {
+  const me = await store.me().catch(()=>null);
+  if (me?.status !== 'active' && me?.role !== 'admin') {
+    root.innerHTML = '<div class="page"><div class="empty"><b>모임원 전용 명단</b>활동 중인 모임원만 볼 수 있어요.<br><a class="btn primary" href="#/login?next=%23%2Fmembers">로그인</a></div></div>';
+    return;
+  }
   root.innerHTML = `<div class="page"><div class="page-head"><h1 class="title">모임원 <span class="kk">ㅋㅋㅋ</span></h1>
     <p class="sub">인생을 낭비하러 모인 사람들. 정지·추방·전과 기록도 숨기지 않고 공개합니다.</p></div><div id="mm"></div></div>`;
   const box = root.querySelector('#mm');

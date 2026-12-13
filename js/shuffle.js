@@ -248,9 +248,10 @@ const REACT = [
 ];
 
 /* ---------- 연출 목록 ---------- */
-const FX_KINDS = ['swirl', 'roulette', 'slot', 'cards'];
-const FX_NAME = { swirl: '스티커 소용돌이', roulette: '룰렛', slot: '슬롯머신', cards: '카드 딜링' };
+const FX_KINDS = ['pinball', 'swirl', 'roulette', 'slot', 'cards'];
+const FX_NAME = { pinball: '네온 핀볼', swirl: '스티커 소용돌이', roulette: '룰렛', slot: '슬롯머신', cards: '카드 딜링' };
 const FX_ICON = {
+  pinball: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 10v36l16 12M58 10v36L42 58" stroke="var(--pink)" stroke-width="5" fill="none"/><path d="M16 8L32 23L20 36L37 48" fill="none" stroke="var(--yellow)" stroke-width="3"/><g fill="var(--mint)"><circle cx="18" cy="24" r="4"/><circle cx="46" cy="24" r="4"/><circle cx="32" cy="36" r="4"/></g><circle cx="40" cy="48" r="9" fill="var(--yellow)"/></svg>',
   swirl: '<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#000" stroke-width="2.5" stroke-linejoin="round"><rect x="6" y="10" width="28" height="15" rx="4" transform="rotate(-14 20 17)" style="fill:var(--pink)"/><rect x="30" y="22" width="28" height="15" rx="4" transform="rotate(12 44 29)" style="fill:var(--yellow)"/><rect x="10" y="42" width="28" height="15" rx="4" transform="rotate(-6 24 49)" style="fill:var(--mint)"/></g></svg>',
   roulette: '<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#000" stroke-width="2" stroke-linejoin="round"><path d="M32 32L32 6A26 26 0 0 1 54.5 19Z" style="fill:var(--pink)"/><path d="M32 32L54.5 19A26 26 0 0 1 54.5 45Z" style="fill:var(--mint)"/><path d="M32 32L54.5 45A26 26 0 0 1 32 58Z" style="fill:var(--pink)"/><path d="M32 32L32 58A26 26 0 0 1 9.5 45Z" style="fill:var(--mint)"/><path d="M32 32L9.5 45A26 26 0 0 1 9.5 19Z" style="fill:var(--pink)"/><path d="M32 32L9.5 19A26 26 0 0 1 32 6Z" style="fill:var(--mint)"/><circle cx="32" cy="32" r="5" style="fill:var(--yellow)"/><path d="M32 12L27 1H37Z" style="fill:var(--yellow)"/></g></svg>',
   slot: '<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#000" stroke-width="2.5" stroke-linejoin="round"><rect x="5" y="12" width="44" height="40" rx="6" style="fill:var(--bg3)"/><rect x="9" y="22" width="11" height="20" rx="2" style="fill:var(--pink)"/><rect x="21" y="22" width="11" height="20" rx="2" style="fill:var(--mint)"/><rect x="33" y="22" width="12" height="20" rx="2" style="fill:var(--yellow)"/><path d="M54 40V20" stroke-width="3.5"/><circle cx="54" cy="16" r="5.5" style="fill:var(--red)"/></g></svg>',
@@ -258,11 +259,12 @@ const FX_ICON = {
   random: '<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#000" stroke-width="2.5" stroke-linejoin="round"><rect x="10" y="10" width="44" height="44" rx="9" transform="rotate(-8 32 32)" style="fill:var(--yellow)"/></g><g transform="rotate(-8 32 32)" style="fill:#000"><circle cx="22" cy="22" r="4"/><circle cx="42" cy="22" r="4"/><circle cx="32" cy="32" r="4"/><circle cx="22" cy="42" r="4"/><circle cx="42" cy="42" r="4"/></g></svg>',
 };
 const FX_OPTS = [
-  ['swirl', '스티커 소용돌이', '이름표가 휘몰아치다 쾅'],
+  ['pinball', '네온 핀볼', '핀을 튕겨 팀에 착지'],
+  ['swirl', '소용돌이', '이름표가 휘몰아치다 쾅'],
   ['roulette', '룰렛', '쇠구슬이 떨어진 칸이 내 팀'],
   ['slot', '슬롯머신', '릴이 철컥, 팀이 맞춰진다'],
   ['cards', '카드 딜링', '뒤집어야 팀이 보인다'],
-  ['random', '랜덤', '넷 중 하나, 운에 맡김'],
+  ['random', '랜덤', '다섯 가지 중 하나'],
 ];
 
 /* ---------- 본체 ---------- */
@@ -277,7 +279,7 @@ const TEAM_LABEL = { a: 'A', b: 'B' };
 export function openShuffle(party, opts = {}) {
   const members = party.members || [];
   const replay = opts.replay || null;
-  const canSave = !replay;
+  const canSave = !replay && !opts.quick;
   const sfx = makeSfx();
 
   const root = document.createElement('div');
@@ -296,7 +298,7 @@ export function openShuffle(party, opts = {}) {
     checked: new Set(members.map(m => m.id)),
     guests: [],
     way: 'random',
-    fx: 'swirl',      // 연출: swirl / roulette / slot / cards / random
+    fx: 'pinball',
     last: null,       // 마지막 결과 {teams, method, people}
     stopShow: null,   // 진행 중 연출 취소 함수
     closed: false,
@@ -308,9 +310,11 @@ export function openShuffle(party, opts = {}) {
     if (S.stopShow) S.stopShow();
     sfx.silence(); setTimeout(() => sfx.close(), 500);
     document.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('hashchange', close);
     window.removeEventListener('resize', onResize);
     document.documentElement.classList.remove('sf-lock');
     root.remove();
+    if (opts.quick && location.hash === '#/shuffle') location.replace('#/');
     if (prevFocus && prevFocus.focus) { try { prevFocus.focus(); } catch { /* 무시 */ } }
   }
   function onKey(e) {
@@ -325,6 +329,7 @@ export function openShuffle(party, opts = {}) {
   let onResizeFn = null;
   function onResize() { if (onResizeFn) onResizeFn(); }
   document.addEventListener('keydown', onKey, true);
+  window.addEventListener('hashchange', close);
   window.addEventListener('resize', onResize);
 
   /* ===== 준비 화면 ===== */
@@ -345,40 +350,46 @@ export function openShuffle(party, opts = {}) {
     view.className = 'sf-view';
     view.innerHTML = `
     <div class="sf-prep"><div class="sf-panel">
-      <div class="sf-ph"><h2 class="sf-h">팀 섞기</h2><button type="button" class="btn sm ghost" data-x>닫기</button></div>
-      <p class="meta sf-sub">${esc(party.title)} · 빼고 싶은 사람은 체크를 풀어요.</p>
-      <div class="sf-sec"><h3 class="h3">누가 뛰나요</h3><div class="sf-picks" data-picks></div></div>
-      <div class="sf-sec"><h3 class="h3">손님 추가</h3>
+      <div class="sf-ph"><h2 class="sf-h">팀 섞기 <small>2–10명</small></h2><button type="button" class="btn sm ghost" data-x>닫기</button></div>
+      <p class="meta sf-sub">${opts.quick ? '바로 섞기 · 결과는 이 화면에서만 볼 수 있어요.' : esc(party.title) + ' · 체크한 멤버가 참가해요.'}</p>
+      <div class="sf-roster"><div class="sf-sec" ${opts.quick ? 'hidden' : ''}><h3 class="h3">참가 멤버</h3><div class="sf-picks" data-picks></div></div>
+      <div class="sf-sec"><h3 class="h3">${opts.quick ? '참가자' : '손님 추가'}</h3>
         <form class="sf-guestform" novalidate>
-          <input class="input" name="g" maxlength="10" autocomplete="off" placeholder="사이트 회원이 아닌 친구 이름">
+          <input class="input" name="g" aria-label="참가자 이름" autocomplete="off" placeholder="닉네임을 쉼표로 구분해 입력">
           <button class="btn sm" type="submit">추가</button>
         </form>
         <div class="sf-guests" data-guests></div>
-        <p class="hint">손님은 체감 티어를 몰라서 중간 점수로 칩니다. 합쳐서 최대 10명.</p>
+        <p class="hint">한 명당 10자까지 · 쉼표나 줄바꿈으로 여러 명을 추가해요.</p>
+        ${opts.quick ? '<button type="button" class="btn sm ghost" data-sample>예시 10명 채우기</button>' : '<p class="hint">손님은 중간 점수로 계산해요.</p>'}
+        <button type="button" class="btn sm ghost" data-clear>입력한 이름 지우기</button>
       </div>
-      <div class="sf-sec"><h3 class="h3">방식</h3>
+      </div><div class="sf-options"><div class="sf-sec" ${opts.quick ? 'hidden' : ''}><h3 class="h3">팀 배정 방식</h3>
         <div class="sf-ways" role="radiogroup" aria-label="섞는 방식">
           <label class="sf-way"><input type="radio" name="way" value="random"><span><b>완전 랜덤</b><em>운명에 맡긴다</em></span></label>
-          <label class="sf-way"><input type="radio" name="way" value="balance"><span><b>체감 티어 균형</b><em>양심에 맡긴다</em></span></label>
+          <label class="sf-way"><input type="radio" name="way" value="balance"><span><b>체감 티어 균형</b><em>팀 점수 차이를 줄여요</em></span></label>
         </div>
       </div>
-      <div class="sf-sec"><h3 class="h3">연출 고르기</h3>
+      <div class="sf-sec"><h3 class="h3">게임 선택</h3>
         <div class="sf-fxs" role="radiogroup" aria-label="섞는 연출">
           ${FX_OPTS.map(([v, n, d]) => `<label class="sf-fxo ${v}"><input type="radio" name="fx" value="${v}"><span><i class="sf-fxo-ic">${FX_ICON[v]}</i><b>${n}</b><em>${d}</em></span></label>`).join('')}
         </div>
       </div>
-      <p class="sf-count" data-count role="status"></p>
-      <div class="sf-ph-foot"><button type="button" class="btn ghost" data-x>취소</button><button type="button" class="btn primary" data-go>섞기 시작</button></div>
+      </div><div class="sf-dock"><p class="sf-count" data-count role="status"></p>
+      <div class="sf-ph-foot"><button type="button" class="btn primary" data-go>섞기 시작</button></div></div>
     </div></div>`;
     const picks = view.querySelector('[data-picks]');
     const gbox = view.querySelector('[data-guests]');
     const count = view.querySelector('[data-count]');
+    view.scrollTop = 0;
     const go = view.querySelector('[data-go]');
 
     const drawCount = () => {
       const n = total();
+      view.querySelector('[data-clear]').hidden = !S.guests.length;
+      const sample = view.querySelector('[data-sample]');
+      if (sample) sample.hidden = !!n;
       const big = Math.ceil(n / 2), sm = Math.floor(n / 2);
-      count.textContent = n < 2 ? `지금 ${n}명. 최소 2명은 있어야 섞을 수 있어요.` : `${n}명 → ${big === sm ? `${big} 대 ${sm}` : `${big} 대 ${sm} (한 팀이 한 명 더 많아요)`}`;
+      count.textContent = n < 2 ? `${n}명 · 최소 2명 필요` : `${n}명 → ${big === sm ? `${big} 대 ${sm}` : `${big} 대 ${sm}`}`;
       go.disabled = n < 2;
     };
     const drawPicks = () => {
@@ -399,6 +410,11 @@ export function openShuffle(party, opts = {}) {
       gbox.innerHTML = S.guests.map((g, i) => `<span class="sf-guest"><span>${esc(g)}</span><button type="button" data-rm="${i}" aria-label="${esc(g)} 빼기">×</button></span>`).join('');
       gbox.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { S.guests.splice(Number(b.dataset.rm), 1); drawGuests(); drawCount(); }));
     };
+    view.querySelector('[data-sample]')?.addEventListener('click', () => {
+      S.guests = ['감자','모찌','새벽반','탱커요','핑장인','딸기','구름','막판만','두부','점멸없음'];
+      drawGuests(); drawCount();
+    });
+    view.querySelector('[data-clear]').onclick = () => { S.guests = []; drawGuests(); drawCount(); };
     drawPicks(); drawGuests(); drawCount();
 
     view.querySelectorAll('[name=way]').forEach(r => {
@@ -409,17 +425,24 @@ export function openShuffle(party, opts = {}) {
       r.checked = r.value === S.fx;
       r.addEventListener('change', () => { S.fx = r.value; });
     });
+    view.querySelector('[name=g]').addEventListener('paste', e => {
+      const text = e.clipboardData?.getData('text');
+      if (text && /[\r\n]/.test(text)) {
+        e.preventDefault();
+        e.target.setRangeText(text.trim().replace(/[\r\n]+/g, ','), e.target.selectionStart, e.target.selectionEnd, 'end');
+      }
+    });
     view.querySelector('.sf-guestform').addEventListener('submit', e => {
       e.preventDefault();
       const inp = e.target.elements.g;
-      const v = [...inp.value.trim()].length;
-      const name = inp.value.trim();
+      const batch = inp.value.split(/[,，]/).map(n=>n.trim()).filter(Boolean);
+      const v = batch.length;
       if (!v) return toast('손님 이름을 적어 주세요.', 'err');
-      if (v > 10) return toast('이름은 10자까지예요.', 'err');
-      if (total() >= 10) return toast('최대 10명까지만 섞을 수 있어요.', 'err');
+      if (batch.some(n=>[...n].length > 10)) return toast('이름은 10자까지예요.', 'err');
+      if (total() + v > 10) return toast('최대 10명까지만 섞을 수 있어요.', 'err');
       const taken = [...members.filter(m => S.checked.has(m.id)).map(m => m.nick), ...S.guests].map(x => shortName(x).toLowerCase());
-      if (taken.includes(name.toLowerCase())) return toast('같은 이름이 이미 있어요.', 'err');
-      S.guests.push(name); inp.value = ''; drawGuests(); drawCount(); inp.focus();
+      if (new Set([...taken, ...batch.map(n=>n.toLowerCase())]).size !== taken.length + v) return toast('같은 이름이 이미 있어요.', 'err');
+      S.guests.push(...batch); inp.value = ''; drawGuests(); drawCount(); inp.focus();
     });
     view.querySelectorAll('[data-x]').forEach(b => b.addEventListener('click', close));
     go.addEventListener('click', () => {
@@ -437,7 +460,7 @@ export function openShuffle(party, opts = {}) {
     try { teams = computeTeams(people, S.way); }
     catch (e) { toast(e.message || '섞다가 넘어졌어요. 다시 해봐요.', 'err'); return; }
     const scoreOfName = new Map(people.map(p => [p.name, p.score]));
-    S.last = { teams, method: S.way, names: teamNames(null), scoreOfName, saved: false };
+    S.last = { teams, method: S.way, names: teamNames(teams.a.concat(['|'], teams.b).join(',')), scoreOfName, saved: false };
     play(S.last, false);
   }
 
@@ -458,6 +481,7 @@ export function openShuffle(party, opts = {}) {
     const order = buildOrder(teams);
     const N = order.length;
     const R = N - 2; // 일반 공개 인원(마지막 두 명은 특별 연출)
+    view.scrollTop = 0;
     view.className = 'sf-view sf-view-stage' + (isSwirl ? '' : ' sf-fx sf-fx-' + fx);
     view.innerHTML = `
       <div class="sf-top">
@@ -836,7 +860,7 @@ export function openShuffle(party, opts = {}) {
     const { teams, method, names } = result;
     const list = t => teams[t].map((n, i) => `<li class="sf-res-n c${colorOf(n)}" style="--r:${(i % 2 ? 1 : -1) * (1 + (i % 3) * 0.6)}deg"><span>${esc(n)}</span></li>`).join('');
     const scoreLine = method === 'balance' && result.teams.sa != null
-      ? `<p class="meta sf-bal">체감 점수 ${result.teams.sa.toFixed(1)} : ${result.teams.sb.toFixed(1)} · 거의 반반</p>` : '';
+      ? `<p class="meta sf-bal">체감 점수 ${result.teams.sa.toFixed(1)} : ${result.teams.sb.toFixed(1)} · 합계 차이 ${Math.abs(teams.sa - teams.sb).toFixed(1)}</p>` : '';
     const saved = !!result.saved;
     view.className = 'sf-view sf-view-result';
     view.innerHTML = `
@@ -853,6 +877,7 @@ export function openShuffle(party, opts = {}) {
         </div>
         <div class="sf-res-foot">
           ${canSave ? `<button type="button" class="btn primary" data-save ${saved ? 'disabled' : ''}>${saved ? '확정됨' : '이 팀으로 확정'}</button>` : ''}
+          <button type="button" class="btn ${canSave ? '' : 'primary'}" data-copy>팀 명단 복사</button>
           <button type="button" class="btn" data-again>${replay ? '연출 다시 보기' : '다시 섞기'}</button>
           <button type="button" class="btn ghost" data-x>닫기</button>
         </div>
@@ -864,6 +889,11 @@ export function openShuffle(party, opts = {}) {
       if (replay) { sfx.ensure(); play(result, false); return; }
       showPrep(); // 준비 화면으로: 사람·방식·연출을 다시 고를 수 있다
     });
+    view.querySelector('[data-copy]').onclick = async () => {
+      const text = 'A팀 · ' + teams.a.join(', ') + '\nB팀 · ' + teams.b.join(', ');
+      try { await navigator.clipboard.writeText(text); toast('팀 명단을 복사했어요'); }
+      catch { window.prompt('팀 명단을 직접 복사해 주세요', text); }
+    };
     const sv = view.querySelector('[data-save]');
     if (sv) sv.addEventListener('click', async () => {
       if (typeof store.saveTeams !== 'function') { toast('팀 저장 기능이 아직 준비되지 않았어요.', 'err'); return; }

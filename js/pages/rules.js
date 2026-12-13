@@ -96,7 +96,7 @@ export async function render(root) {
     <div class="notice-end">
       <p class="h2" style="margin-bottom:6px">TROLL | 증바람에 인생을 낭비하는 사람들</p>
       <p class="meta">가입 시 위 운영 규칙에 동의한 것으로 간주합니다.</p>
-      <p><a class="btn primary" href="#/login">가입하러 가기</a></p>
+      <p><a class="btn primary" href="#/login/signup">가입하러 가기</a></p>
     </div>
   </div>`;
 

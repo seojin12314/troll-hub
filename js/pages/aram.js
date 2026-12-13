@@ -246,8 +246,15 @@ export async function openPostModal({ board, game, games, onDone }) {
 // o: {key, kind, board, game(필터 or undefined), games(names or null), maxSlots, defaultSlots,
 //     showGame, partyEmpty:[문구,버튼], postEmpty:[문구,버튼]}
 export async function renderBoard(el, o) {
-  const tab = o.noPosts ? 'party' : (tabMemory[o.key] || 'party');
   const me = await store.me().catch(() => null);
+  if (!el?.isConnected) return;
+  const query = new URLSearchParams(location.hash.split('?')[1]);
+  const start = query.get('new');
+  if (start || query.has('tab')) {
+    tabMemory[o.key] = (start || query.get('tab')) === 'post' ? 'post' : 'party';
+    history.replaceState(null,'',location.hash.split('?')[0]);
+  }
+  const tab = o.noPosts ? 'party' : (tabMemory[o.key] || 'party');
   el.innerHTML = `
     ${o.noPosts ? `<div class="pl-tabs pl-tabs-solo"><h2 class="h2 pl-solo-h">같이 할 사람</h2><span class="pl-tabs-gap"></span><button class="btn primary sm" data-new>판 열기</button></div>` : `<div class="tabs pl-tabs" role="tablist">
       <button class="tab ${tab === 'party' ? 'on' : ''}" role="tab" data-tab="party" aria-selected="${tab === 'party'}">같이 할 사람</button>
@@ -263,12 +270,15 @@ export async function renderBoard(el, o) {
   }));
   const gameNames = async () => o.games ? (await store.listGames().catch(() => [])).map(g => g.name) : null;
   const goNew = async () => {
+    if (!me && !needLogin(location.hash.split('?')[0] + '?new=' + tab)) return;
     const names = await gameNames();
+    if (!el.isConnected) return;
     if (tab === 'party') openPartyModal({ kind: o.kind, game: o.game, games: names, maxSlots: o.maxSlots, defaultSlots: o.defaultSlots, onDone: g => o.onWritten ? o.onWritten(g) : refresh() });
     else openPostModal({ board: o.board, game: o.game, games: names, onDone: (g, created) => o.onWritten ? o.onWritten(g) : refresh() });
   };
   el.querySelector('[data-new]').addEventListener('click', goNew);
 
+  if (start && el.isConnected) goNew();
   const empty = ([msg, label]) => {
     const d = html2el(`<div class="empty pl-empty-box"><p>${esc(msg)}</p><button class="btn primary">${esc(label)}</button></div>`);
     d.querySelector('button').addEventListener('click', goNew);
@@ -278,8 +288,18 @@ export async function renderBoard(el, o) {
   try {
     const q = { game: o.game };
     if (tab === 'party') {
-      const list = await store.listParties({ kind: o.kind, ...q });
+      const parties = await store.listParties({ kind: o.kind, ...q });
       body.innerHTML = '';
+      const list = parties.filter(p=>!p.closed);
+      const past = parties.filter(p=>p.closed);
+      if (past.length) {
+        const archive = html2el(`<details class="past"><summary>마감된 판 ${past.length}개</summary><div class="pl-cards"></div></details>`);
+        body.after(archive);
+        archive.addEventListener('toggle', () => {
+          if (!archive.open || archive.querySelector('article')) return;
+          pageList(archive,archive.querySelector('.pl-cards'),past,(p,i)=>partyCard(p,me,{index:i,showGame:o.showGame,onChange:refresh}));
+        });
+      }
       if (!list.length) { body.appendChild(empty(o.partyEmpty)); return; }
       const wrap = html2el('<div class="pl-cards"></div>');
       body.appendChild(wrap);
@@ -318,7 +338,7 @@ export async function render(root) {
   root.innerHTML = `
     <div class="page pl-page">
       <header class="page-head pl-head">
-        <h1 class="title pl-bigtitle">증바람</h1>
+        <h1 class="title pl-bigtitle">증바람</h1><a class="btn shuffle-link" href="#/shuffle">팀 섞기</a>
         <p class="sub">이상한 증강을 고르는 것은 죄가 아닙니다. 판도 열고, 내전도 열고, 팀도 섞어요.</p>
         <span class="kk pl-kk" aria-hidden="true">ㅋㅋㅋㅋ</span>
       </header>

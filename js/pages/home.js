@@ -1,5 +1,5 @@
 import { store } from '../store.js';
-import { esc, chip, timeAgo, fmtWhen, avatar } from '../ui.js';
+import { getMe, esc, chip, timeAgo, fmtWhen, avatar } from '../ui.js';
 
 const safe = p => p.then(v => v || []).catch(() => null);
 
@@ -47,22 +47,28 @@ function postRow(p, i) {
 
 const fail = '<div class="empty"><b>불러오다 던졌어요</b>잠시 후 새로고침해 주세요.</div>';
 
-export async function render(root) {
+export async function render(root, params = []) {
+  const me = getMe();
+  if (params[0] === 'shuffle' && !document.querySelector('.sf-root')) {
+    const { openShuffle } = await import('../shuffle.js');
+    if (location.hash !== '#/shuffle') return;
+    if (!document.querySelector('.sf-root')) openShuffle({title:'바로 섞기',members:[]}, {quick:true});
+  }
   root.innerHTML = `
   <div class="page">
-    <section class="hero">
+    <section class="hero ${me ? 'returning' : ''}">
       <div class="hero-art rise" style="--i:1">
         <div class="pic"><img src="assets/troll-cover.webp" alt="증바람 모임 TROLL 대표 그림 — 울다 웃는 치비 챔피언들이 PC방에서 증바람 중" width="1254" height="1254" fetchpriority="high"></div>
         <span class="chip yellow tag">ㅋㅋㅋㅋㅋ</span>
         <span class="chip pink tag two">인생 낭비 중</span>
       </div>
       <div>
-        <span class="hero-kicker rise" style="--i:2">게임은 즐겁게, 인성은 정상적으로</span>
-        <h1 class="rise" style="--i:3">게임에서 <em>트롤</em>은 허용하되,<br>인성에서 <s>트롤</s>은<br>허용하지 않습니다</h1>
-        <p class="rise" style="--i:4">증바람(증강 무작위 총력전)을 즐기는 친목 게임 모임. 실력보다 인성과 재미, 그리고 싸우면 정식으로 재판까지 합니다.</p>
+        <span class="hero-kicker rise" style="--i:2">증바람 친목 모임</span>
+        <h1 class="rise" style="--i:3">${me ? esc(me.nick) + '님, 한 판 갈까요?' : '게임에선 <em>트롤</em>도 OK.<br>인성은 <s>캐리</s> 필수!'}</h1>
+        <p class="rise" style="--i:4">증강 무작위 총력전부터 5 대 5 내전까지.<br>웃고 떠들다 싸우면 재판소에서 만나요.</p>
         <div class="hero-cta rise" style="--i:5">
           <a class="btn primary" href="#/aram">같이 할 사람 찾기</a>
-          <a class="btn" href="#/rules">공지 읽어보기</a>
+          <a class="btn" href="#/shuffle">팀 섞기</a>
         </div>
       </div>
     </section>
@@ -73,7 +79,7 @@ export async function render(root) {
   const [aram, game, cases, gp] = await Promise.all([
     safe(store.listParties({ kind: 'aram' })),
     safe(store.listParties({ kind: 'game' })),
-    safe(store.listCases()),
+    me ? safe(store.listCases()) : [],
     safe(store.listPosts({ board: 'game' })),
   ]);
 
@@ -81,7 +87,7 @@ export async function render(root) {
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 4);
   const running = (cases || []).filter(c => c.status !== '선고' && c.status !== '기각').slice(0, 3);
   const posts = (gp || []).filter(p => p.board !== 'aram').sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
-  let n = 6;
+  let n = 0;
 
   const sect = (title, link, linkLabel, inner) => `<section class="sect">
     <div class="sect-head"><h2 class="h2">${title}</h2><a class="btn ghost sm" href="${link}">${linkLabel}</a></div>${inner}</section>`;
@@ -90,22 +96,22 @@ export async function render(root) {
   html += sect('지금 모집 중인 판', '#/aram', '증바람 가기',
     aram === null && game === null ? fail
       : open.length ? `<div class="grid2">${open.map(p => partyCard(p, n++)).join('')}</div>`
-        : `<div class="empty"><b>아직 아무도 없어요</b>첫 판 열어주실 분?<br><a class="btn primary" href="#/aram">판 열러 가기</a></div>`);
-  html += sect('진행 중인 재판', '#/court', '재판소 가기',
+        : `<div class="empty"><b>아직 아무도 없어요</b>첫 판 열어주실 분?<br><a class="btn primary" href="#/aram?new=party">판 열러 가기</a></div>`);
+  if (running.length || cases === null) html += sect('진행 중인 재판', '#/court', '재판소 가기',
     cases === null ? fail
       : running.length ? `<div class="grid3">${running.map(c => caseCard(c, n++)).join('')}</div>`
         : `<div class="empty"><b>법정이 한가합니다</b>다들 사이좋게 지내나 봐요. 수상할 정도로.<br><a class="btn ghost" href="#/court">재판소 구경하기</a></div>`);
-  html += sect('최근 글', '#/games', '글 더 보기',
+  html += sect('최근 글', '#/games?tab=post', '글 더 보기',
     gp === null ? fail
       : posts.length ? `<div class="list">${posts.map(p => postRow(p, n++)).join('')}</div>`
-        : `<div class="empty"><b>게시판이 텅 비었어요</b>첫 글의 주인공이 되어 보세요.<br><a class="btn primary" href="#/games">글 쓰러 가기</a></div>`);
+        : `<div class="empty"><b>게시판이 텅 비었어요</b>첫 글의 주인공이 되어 보세요.<br><a class="btn primary" href="#/games?new=post">글 쓰러 가기</a></div>`);
 
   const intro = [
     ['01', '증바람', '증강 무작위 총력전만 한다. 이상한 증강도, 웃다 진 판도 죄가 아닙니다.', '#/aram', 'sticker'],
     ['02', '종합게임', '배그, 좀보이드 등 롤 말고도 놀 게임은 많다. 파티 모집과 게시판.', '#/games', 'sticker alt'],
     ['03', '모임재판', '싸우면 배심원 투표로 정식 재판. 모임장도 피고석에 앉습니다.', '#/court', 'sticker'],
   ];
-  html += `<section class="sect"><div class="sect-head"><h2 class="h2">여기서 하는 짓</h2></div>
+  if (!me) html += `<section class="sect"><div class="sect-head"><h2 class="h2">모임 둘러보기</h2><a class="btn sm" href="#/rules">가입 조건 보기</a></div>
     <div class="grid3">${intro.map(([no, t, d, h, cls], i) => `<a class="card ${cls} link rise" style="--i:${n + i}" href="${h}">
       <div class="intro-no">${no}</div><h3 class="h3" style="font:400 24px/1.3 var(--f-title)">${t}</h3><p class="meta" style="font-size:15px;margin:6px 0 0">${d}</p></a>`).join('')}</div></section>`;
 

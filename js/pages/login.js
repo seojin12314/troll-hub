@@ -3,28 +3,28 @@ import { esc, toast, nav } from '../ui.js';
 
 const GOLD = TIERS.indexOf('골드');
 
-export async function render(root) {
+export async function render(root,params=[]) {
   let me = null;
   try { me = await store.me(); } catch { /* 비로그인 취급 */ }
   if (me) {
     root.innerHTML = `<div class="page"><div class="login-wrap"><div class="empty"><b>이미 입장하셨어요</b>${esc(me.nick)}님, 문 앞에서 뭐 하세요.<br><a class="btn primary" href="#/">홈으로</a></div></div></div>`;
     return;
   }
-  let mode = 'in';
+  let mode = params[0] === 'signup' ? 'up' : 'in';
   const tierOpts = TIERS.map(t => `<option>${esc(t)}</option>`).join('');
 
   const draw = () => {
     root.innerHTML = `
     <div class="page"><div class="login-wrap">
       <div class="page-head"><h1 class="title">${mode === 'in' ? '로그인' : '가입'} <span class="kk">ㅋㅋ</span></h1>
-        <p class="sub">${mode === 'in' ? '닉네임과 비밀번호만 있으면 됩니다. 티어는 묻지 않아요, 오늘은.' : '인성 하나 들고 오세요. 나머지는 모임이 알아서 합니다.'}</p></div>
+        <p class="sub">${mode === 'in' ? '닉네임과 비밀번호만 있으면 됩니다. 가입할 때 사용한 닉네임을 입력하세요.' : '인성 하나 들고 오세요. 나머지는 모임이 알아서 합니다.'}</p></div>
       <div class="tabs" role="tablist" style="margin-bottom:16px">
         <button type="button" class="tab${mode === 'in' ? ' on' : ''}" role="tab" aria-selected="${mode === 'in'}" data-m="in">로그인</button>
         <button type="button" class="tab${mode === 'up' ? ' on' : ''}" role="tab" aria-selected="${mode === 'up'}" data-m="up">가입</button>
       </div>
       <form class="card static login-card stack" id="f" novalidate>
         <div class="field"><label for="nick">닉네임</label><input class="input" id="nick" name="nick" autocomplete="username" maxlength="16" required placeholder="소환사명이나 편한 이름"></div>
-        <div class="field"><label for="pw">비밀번호</label><input class="input" id="pw" name="pw" type="password" autocomplete="${mode === 'in' ? 'current-password' : 'new-password'}" required placeholder="${mode === 'up' ? '6자 이상' : ''}">${mode === 'up' ? '<span class="hint">잊어버리면 찾아드릴 방법이 없어요. 트롤이라 그래요.</span>' : ''}</div>
+        <div class="field"><label for="pw">비밀번호</label><input class="input" id="pw" name="pw" type="password" autocomplete="${mode === 'in' ? 'current-password' : 'new-password'}" required placeholder="${mode === 'up' ? '6자 이상' : ''}">${mode === 'up' ? '<span class="hint">비밀번호를 잊으셨다면 운영진에게 초기화를 문의하세요.</span>' : ''}</div>
         ${mode === 'up' ? `
         <div class="field"><span class="lab" id="g-l">성별</span>
           <div class="radios" role="radiogroup" aria-labelledby="g-l">
@@ -41,6 +41,7 @@ export async function render(root) {
           <select class="select" id="feel" name="feel"><option value="">증바람에서의 나는…</option>${tierOpts}</select>
           <span class="hint">증바람에서만큼은 내가 이 정도다, 하는 본인 입으로 하는 자기 평가. 팀 섞을 때 참고합니다. 틀려도 책임은 안 묻습니다.</span></div>
         <label class="check"><input type="checkbox" name="agree" id="agree"><span>모임 <a href="#/rules" target="_blank" rel="noopener">공지사항(운영 규칙)</a>을 읽었고 동의합니다.</span></label>` : ''}
+        ${mode === 'in' ? '<details class="hint"><summary>비밀번호를 잊으셨나요?</summary>운영진에게 닉네임과 함께 초기화를 요청해 주세요. 기존 비밀번호는 보내지 마세요.</details>' : ''}
         <p class="hint err" id="err" role="alert" hidden></p>
         <button class="btn primary block" type="submit" id="go">${mode === 'in' ? '입장하기' : '가입하고 입장'}</button>
       </form>
@@ -90,7 +91,8 @@ export async function render(root) {
           await store.signIn({ nick, password });
           toast(`${nick}님, 어서 오세요`);
         }
-        nav('#/');
+        const next = new URLSearchParams(location.hash.split('?')[1]).get('next');
+        nav(next?.startsWith('#/') ? next : '#/');
       } catch (er) {
         btn.disabled = false;
         showErr(er.message || '앗, 입장 실패. 다시 한 번 해주세요.');

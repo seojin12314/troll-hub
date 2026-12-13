@@ -26,6 +26,7 @@ function resolve(parts) {
   const [head, ...rest] = parts;
   switch (head) {
     case undefined: return { mod: 'home', params: [], key: '' };
+    case 'shuffle': return {mod:'home',params:['shuffle'],key:''};
     case 'rules': case 'login': case 'members': case 'aram': case 'games': case 'post': case 'admin':
       return { mod: head, params: rest, key: head };
     case 'court':
@@ -36,6 +37,16 @@ function resolve(parts) {
   }
 }
 
+const icons = {
+  '': 'M3 10L12 3L21 10V21H15V14H9V21H3Z',
+  aram: 'M3 3L8 4L19 16L16 19L4 8ZM14 21L21 14M18 18L22 22M15 7L17 4L21 3L20 8L17 10M8 14L3 20M4 14L10 20',
+  games: 'M7 6H17Q20 6 21 12L22 17Q21 21 17 17L15 15H9L7 17Q3 21 2 17L3 12Q4 6 7 6ZM6 11H10M8 9V13M16 11H16.2M18 9H18.2',
+  court:'M12 3V20M5 21H19M3 7L21 5M5 7L1 15Q5 19 9 15ZM19 6L15 14Q19 18 23 14Z',
+  members:'M15 8A4 4 0 1 1 7 8A4 4 0 1 1 15 8M3 21V19Q3 14 11 14T19 19V21M18 5Q23 8 18 11M21 15L23 19',
+  rules:'M5 3H19V21H5ZM9 8H15M9 12H15M9 16H12',
+  admin:'M12 3L21 6V12Q20 18 12 22Q4 18 3 12V6ZM8 12L11 15L16 9'
+};
+document.querySelector('.skip').onclick = e => { e.preventDefault(); $app.focus(); };
 let me = null;
 let token = 0;
 
@@ -47,7 +58,7 @@ function drawHead(key) {
     : `<a class="btn primary sm" href="#/login">로그인</a>`;
   $top.innerHTML = `<div class="head-in"><a class="brand" href="#/" aria-label="TROLL 홈">TROLL</a><nav class="nav" aria-label="메뉴">${nav}</nav><div class="who">${who}</div></div>`;
   $tabbar.classList.toggle('has-admin', menu.length > MENU.length);
-  $tabbar.innerHTML = menu.map(m => `<a href="${m.href}" class="${m.key === key ? 'on' : ''}"><b aria-hidden="true">${m.short}</b>${m.label}</a>`).join('');
+  $tabbar.innerHTML = [{key:'',label:'홈',href:'#/'},...menu].map(m => `<a href="${m.href}" class="${m.key === key ? 'on' : ''}"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${icons[m.key]}"/></svg>${m.label}</a>`).join('');
   const lo = document.getElementById('logout');
   if (lo) lo.addEventListener('click', async () => {
     try { await store.signOut(); toast('로그아웃했어요. 또 오세요, 트롤 대기 중입니다'); location.hash = '#/'; }
@@ -76,7 +87,8 @@ async function route() {
   const my = ++token;
   const { mod, params, key } = resolve(parse());
   drawHead(key);
-  document.title = 'TROLL | 증바람 모임';
+  const label = MENU.find(m=>m.key===key)?.label || ({login:'로그인 및 가입',admin:'관리',post:'게시글'})[key];
+  document.title = 'TROLL | ' + (label || (params[0]==='shuffle' ? '팀 섞기' : '증바람 모임'));
   if (!mod) { notFound(); return; }
   $app.innerHTML = '';
   try {
