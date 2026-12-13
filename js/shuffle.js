@@ -2,6 +2,7 @@
 // 결과는 연출 시작 전에 미리 계산하고, 연출은 그것을 보여주기만 한다(건너뛰어도 같은 결과).
 import { store, TIERS } from './store.js';
 import { esc, toast, avatar } from './ui.js';
+import { challenge } from './challenge.js';
 import { FX } from './shuffle-fx.js';
 
 /* <pure> */
@@ -249,21 +250,13 @@ const REACT = [
 
 /* ---------- 연출 목록 ---------- */
 const FX_KINDS = ['pinball', 'swirl', 'roulette', 'slot', 'cards'];
-const FX_NAME = { pinball: '네온 핀볼', swirl: '스티커 소용돌이', roulette: '룰렛', slot: '슬롯머신', cards: '카드 딜링' };
-const FX_ICON = {
-  pinball: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 10v36l16 12M58 10v36L42 58" stroke="var(--pink)" stroke-width="5" fill="none"/><path d="M16 8L32 23L20 36L37 48" fill="none" stroke="var(--yellow)" stroke-width="3"/><g fill="var(--mint)"><circle cx="18" cy="24" r="4"/><circle cx="46" cy="24" r="4"/><circle cx="32" cy="36" r="4"/></g><circle cx="40" cy="48" r="9" fill="var(--yellow)"/></svg>',
-  swirl: '<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#000" stroke-width="2.5" stroke-linejoin="round"><rect x="6" y="10" width="28" height="15" rx="4" transform="rotate(-14 20 17)" style="fill:var(--pink)"/><rect x="30" y="22" width="28" height="15" rx="4" transform="rotate(12 44 29)" style="fill:var(--yellow)"/><rect x="10" y="42" width="28" height="15" rx="4" transform="rotate(-6 24 49)" style="fill:var(--mint)"/></g></svg>',
-  roulette: '<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#000" stroke-width="2" stroke-linejoin="round"><path d="M32 32L32 6A26 26 0 0 1 54.5 19Z" style="fill:var(--pink)"/><path d="M32 32L54.5 19A26 26 0 0 1 54.5 45Z" style="fill:var(--mint)"/><path d="M32 32L54.5 45A26 26 0 0 1 32 58Z" style="fill:var(--pink)"/><path d="M32 32L32 58A26 26 0 0 1 9.5 45Z" style="fill:var(--mint)"/><path d="M32 32L9.5 45A26 26 0 0 1 9.5 19Z" style="fill:var(--pink)"/><path d="M32 32L9.5 19A26 26 0 0 1 32 6Z" style="fill:var(--mint)"/><circle cx="32" cy="32" r="5" style="fill:var(--yellow)"/><path d="M32 12L27 1H37Z" style="fill:var(--yellow)"/></g></svg>',
-  slot: '<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#000" stroke-width="2.5" stroke-linejoin="round"><rect x="5" y="12" width="44" height="40" rx="6" style="fill:var(--bg3)"/><rect x="9" y="22" width="11" height="20" rx="2" style="fill:var(--pink)"/><rect x="21" y="22" width="11" height="20" rx="2" style="fill:var(--mint)"/><rect x="33" y="22" width="12" height="20" rx="2" style="fill:var(--yellow)"/><path d="M54 40V20" stroke-width="3.5"/><circle cx="54" cy="16" r="5.5" style="fill:var(--red)"/></g></svg>',
-  cards: '<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#000" stroke-width="2.5" stroke-linejoin="round"><rect x="8" y="12" width="26" height="38" rx="4" transform="rotate(-12 21 31)" style="fill:var(--bg3)"/><rect x="28" y="12" width="26" height="38" rx="4" transform="rotate(10 41 31)" style="fill:var(--mint)"/></g><text x="41" y="39" text-anchor="middle" transform="rotate(10 41 31)" style="font:800 20px var(--f-title);fill:#000">B</text><text x="19" y="38" text-anchor="middle" transform="rotate(-12 21 31)" style="font:800 20px var(--f-title);fill:var(--yellow)">?</text></svg>',
-  random: '<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#000" stroke-width="2.5" stroke-linejoin="round"><rect x="10" y="10" width="44" height="44" rx="9" transform="rotate(-8 32 32)" style="fill:var(--yellow)"/></g><g transform="rotate(-8 32 32)" style="fill:#000"><circle cx="22" cy="22" r="4"/><circle cx="42" cy="22" r="4"/><circle cx="32" cy="32" r="4"/><circle cx="22" cy="42" r="4"/><circle cx="42" cy="42" r="4"/></g></svg>',
-};
+const FX_NAME = { pinball: '네온 핀볼', swirl: '소용돌이', roulette: '룰렛', slot: '슬롯머신', cards: '카드 딜링' };
 const FX_OPTS = [
-  ['pinball', '네온 핀볼', '핀을 튕겨 팀에 착지'],
-  ['swirl', '소용돌이', '이름표가 휘몰아치다 쾅'],
-  ['roulette', '룰렛', '쇠구슬이 떨어진 칸이 내 팀'],
-  ['slot', '슬롯머신', '릴이 철컥, 팀이 맞춰진다'],
-  ['cards', '카드 딜링', '뒤집어야 팀이 보인다'],
+  ['pinball', '네온 핀볼', '가운데를 노려 발사!'],
+  ['swirl', '소용돌이', '연타로 회오리 충전'],
+  ['roulette', '룰렛', '금빛 칸에 멈추기'],
+  ['slot', '슬롯머신', '별 세 개 맞추기'],
+  ['cards', '카드 딜링', '에이스 위치 기억하기'],
   ['random', '랜덤', '다섯 가지 중 하나'],
 ];
 
@@ -350,8 +343,8 @@ export function openShuffle(party, opts = {}) {
     view.className = 'sf-view';
     view.innerHTML = `
     <div class="sf-prep"><div class="sf-panel">
-      <div class="sf-ph"><h2 class="sf-h">팀 섞기 <small>2–10명</small></h2><button type="button" class="btn sm ghost" data-x>닫기</button></div>
-      <p class="meta sf-sub">${opts.quick ? '바로 섞기 · 결과는 이 화면에서만 볼 수 있어요.' : esc(party.title) + ' · 체크한 멤버가 참가해요.'}</p>
+      <div class="sf-ph"><h2 class="sf-h">팀 섞기 <small>미니게임</small></h2><button type="button" class="btn sm ghost" data-x>닫기</button></div>
+      <p class="meta sf-sub">${opts.quick ? '바로 섞기 · 2~10명 · 결과는 저장되지 않아요.' : esc(party.title) + ' · 체크한 멤버가 참가해요.'}</p>
       <div class="sf-roster"><div class="sf-sec" ${opts.quick ? 'hidden' : ''}><h3 class="h3">참가 멤버</h3><div class="sf-picks" data-picks></div></div>
       <div class="sf-sec"><h3 class="h3">${opts.quick ? '참가자' : '손님 추가'}</h3>
         <form class="sf-guestform" novalidate>
@@ -371,7 +364,7 @@ export function openShuffle(party, opts = {}) {
       </div>
       <div class="sf-sec"><h3 class="h3">게임 선택</h3>
         <div class="sf-fxs" role="radiogroup" aria-label="섞는 연출">
-          ${FX_OPTS.map(([v, n, d]) => `<label class="sf-fxo ${v}"><input type="radio" name="fx" value="${v}"><span><i class="sf-fxo-ic">${FX_ICON[v]}</i><b>${n}</b><em>${d}</em></span></label>`).join('')}
+          ${FX_OPTS.map(([v, n, d]) => `<label class="sf-fxo ${v}" data-skin="${v}"><input type="radio" name="fx" value="${v}"><span><i class="sf-fxo-ic" aria-hidden="true"></i><b>${n}</b><em>${d}</em></span></label>`).join('')}
         </div>
       </div>
       </div><div class="sf-dock"><p class="sf-count" data-count role="status"></p>
@@ -383,6 +376,11 @@ export function openShuffle(party, opts = {}) {
     view.scrollTop = 0;
     const go = view.querySelector('[data-go]');
 
+    function pickGame() {
+      view.dataset.skin = S.fx;
+      go.textContent = (FX_NAME[S.fx] || '랜덤') + ' 시작';
+    }
+    pickGame();
     const drawCount = () => {
       const n = total();
       view.querySelector('[data-clear]').hidden = !S.guests.length;
@@ -423,7 +421,7 @@ export function openShuffle(party, opts = {}) {
     });
     view.querySelectorAll('[name=fx]').forEach(r => {
       r.checked = r.value === S.fx;
-      r.addEventListener('change', () => { S.fx = r.value; });
+      r.addEventListener('change', () => { S.fx = r.value; pickGame(); });
     });
     view.querySelector('[name=g]').addEventListener('paste', e => {
       const text = e.clipboardData?.getData('text');
@@ -476,6 +474,7 @@ export function openShuffle(party, opts = {}) {
 
   /* ===== 연출 ===== */
   function showStage(result, fx = 'swirl') {
+    view.dataset.skin = fx;
     const { teams, method, names } = result;
     const isSwirl = fx === 'swirl' || !FX[fx];
     const order = buildOrder(teams);
@@ -486,10 +485,10 @@ export function openShuffle(party, opts = {}) {
     view.innerHTML = `
       <div class="sf-top">
         <span class="sf-prog pl-num" data-prog>0/${N}</span>
-        <span class="sf-method">${method === 'balance' ? '체감 티어 균형' : '완전 랜덤'} · ${FX_NAME[isSwirl ? 'swirl' : fx]}</span>
+        <span class="sf-method">${FX_NAME[fx]} · ${method === 'balance' ? '체감 티어 균형' : '완전 랜덤'}</span>
         <span class="sf-top-gap"></span>
         <button type="button" class="btn sm ghost" data-mute aria-pressed="${sfx.muted}">${sfx.muted ? '소리 꺼짐' : '소리 켜짐'}</button>
-        <button type="button" class="btn sm" data-skip>건너뛰기</button>
+        <button type="button" class="btn sm" data-skip>결과 보기</button>
       </div>
       <div class="sf-stage">
         <section class="sf-board a" data-board="a"><h3><i>A</i><span data-tn="a"></span></h3><div class="sf-slots" data-slots="a"></div></section>
@@ -848,7 +847,18 @@ export function openShuffle(party, opts = {}) {
       mute.setAttribute('aria-pressed', String(sfx.muted));
     });
     view.querySelector('[data-skip]').focus({ preventScroll: true });
-    if (isSwirl) run(); else runFx();
+    async function begin() {
+      try {
+        if (!replay) {
+          result.bonus = await challenge({arena,fx,sfx,tween,wait});
+          if (cancelled) return;
+        }
+        if (isSwirl) run(); else runFx();
+      } catch(e) {
+        if (e !== CANCEL) { console.error(e); stopAll(); showResult(result,false); }
+      }
+    }
+    begin();
   }
 
   /* ===== 결과(대진표 스티커판) ===== */
@@ -862,12 +872,14 @@ export function openShuffle(party, opts = {}) {
     const scoreLine = method === 'balance' && result.teams.sa != null
       ? `<p class="meta sf-bal">체감 점수 ${result.teams.sa.toFixed(1)} : ${result.teams.sb.toFixed(1)} · 합계 차이 ${Math.abs(teams.sa - teams.sb).toFixed(1)}</p>` : '';
     const saved = !!result.saved;
+    view.dataset.skin = result.fx || S.fx;
     view.className = 'sf-view sf-view-result';
     view.innerHTML = `
       <div class="sf-res">
         <div class="sf-res-head">
           <h2 class="sf-h">${replay ? '저장된 대진표' : '대진표 완성'}</h2>
           <p class="meta">${esc(party.title)} · ${method === 'balance' ? '체감 티어 균형' : '완전 랜덤'}</p>
+          ${result.bonus ? `<strong class="bonus-result">${FX_NAME[result.fx]} · ${esc(result.bonus)}</strong>` : ''}
           ${scoreLine}
         </div>
         <div class="sf-versus">
